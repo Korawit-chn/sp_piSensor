@@ -1,7 +1,7 @@
 # Link
-https://github.com/Omelettae/sp_dashboard
+https://github.com/Korawit-chn/sp_dashboard
 
-https://docs.google.com/document/d/1qcWdcYsaalrkxEWeips47sv7dfJ719jGTTz5hUzVPU4/edit?usp=sharing
+https://github.com/Korawit-chn/sp_piActuator
 
 # dht22
 ```
