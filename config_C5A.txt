@@ -1,0 +1,36 @@
+# C5A weather station (wind speed / direction, temperature, humidity).
+#
+# Read by C5A.py, which asks for this filename by name - CONFIG_FILE at the top
+# of the script. The capital letters matter: the Pi's filesystem is
+# case-sensitive, and the name is meant to match C5A.py itself.
+#
+# Same format as every other config on the Pi: `key: value`, one per line,
+# split on the FIRST colon. Blank lines and # comments ignored.
+
+# Required. With the Pi's device_uuid.txt these identify this sensor to the
+# backend. (deviceUUID, Type, Location) is a unique key, so this registers as a
+# different sensor from a DHT22 on the same box even though the UUID is shared.
+#
+# Type is free text - the backend creates the SensorType row if it does not
+# exist. What it must be is STABLE: change it later and the sensor registers as
+# a new one and its history stops following it.
+Type: C5A
+Location: Outside Dome 1
+
+# Optional. Free text, shown on the dashboard.
+description: wind speed and direction, outside
+
+# NO GPIO line. The C5A is modbus over RS485, not a GPIO device - the serial
+# port is SERIAL_PORT in C5A.py (a /dev/serial/by-id path, so it survives the
+# adapter being re-enumerated). Adding GPIO here does nothing.
+
+# --- optional, both have working defaults ---
+
+# LOCAL FALLBACK ONLY - the dashboard owns the sampling period, and the C5A
+# shares the same tick grid as the DHT22s so both record at the same instants.
+# This is only what to use before this Pi has ever reached the backend.
+Period: 5
+
+# Days to keep a reading in the local cache after the backend acknowledges it.
+# 0 deletes on upload. See the longer note in config_dht22.txt.
+Retention: 1

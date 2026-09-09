@@ -1,0 +1,55 @@
+[Unit]
+# TEMPLATED - one unit file for every sensor script on the Pi.
+#
+#   sudo systemctl enable --now sensor@dht22
+#   sudo systemctl enable --now sensor@C5A
+#
+# %i is whatever follows the @: the SCRIPT to run, so a two-sensor Pi no longer
+# means two hand-edited unit files that drift apart:
+#
+#   sensor@dht22  ->  dht22.py
+#   sensor@C5A    ->  C5A.py
+#
+# The config is deliberately NOT set here. Each script names its own file -
+# CONFIG_FILE at the top of dht22.py / C5A.py - so a sensor reads the same
+# config whether systemd or a hand-run `python3 dht22.py` started it. This unit
+# knows nothing about config files.
+#
+# The script name is case-sensitive on Linux. C5A.py is uppercase, so its
+# instance must be started as sensor@C5A, or rename the file - pick one and
+# keep to it.
+#
+# Paths are FLAT. The repo's "PI sensor" / "Pi Actuator" split only says which
+# files go to which kind of Pi; on the Pi they all sit in one directory next to
+# the pi_common/ lib folder.
+Description=VPD sensor sampling loop (%i)
+After=network.target sensor-timesync.service
+Wants=sensor-timesync.service
+
+# Pulls in the device agent, which is the ONLY thing that reports this Pi's
+# liveness. Without it the Pi uploads readings while showing as offline.
+Wants=device-agent.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/sp_dashboard
+
+# The device UUID and the SQLite cache ARE shared between the scripts, on
+# purpose - the cache separates the two streams by its `stream` column, and one
+# UUID per Pi is what makes "this box lost power" a single fact rather than one
+# per sensor. Only the config is per-script, and the script names it itself.
+
+ExecStart=/home/pi/venv/bin/python3 /home/pi/sp_dashboard/%i.py
+
+# SIGTERM is handled in-process: the loop exits, posts a SHUTDOWN device event
+# and flushes cleanly. That is what distinguishes "deliberately stopped" from
+# "power cut" in DeviceEvent.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

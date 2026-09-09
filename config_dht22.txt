@@ -1,0 +1,44 @@
+# DHT22 temperature / humidity sensor.
+#
+# Read by dht22.py, which asks for this filename by name - CONFIG_FILE at the
+# top of the script. Rename this file and you change that one line.
+#
+# Format: `key: value`, one per line, split on the FIRST colon. Blank lines and
+# # comments ignored. JSON is accepted too, so an existing file in that shape
+# keeps working.
+
+# Required. Together with the Pi's device_uuid.txt these are what identify this
+# sensor to the backend - (deviceUUID, Type, Location) is a unique key, so the
+# same Pi can run a DHT22 and a C5A without them colliding. A missing one
+# raises at startup and names this file, rather than turning into a rejected
+# registration you have to trace back from the dashboard.
+Type: DHT22
+Location: Inside Dome 1
+
+# Optional. Free text, shown on the dashboard.
+description: temperature and humidity, dome 1
+
+# Which pin the DHT22 data line is on. Any board.* name, e.g. D17, D27.
+# Without it the script still starts, but every read is disabled and it says so
+# once in the journal.
+GPIO: D17
+
+# --- optional, both have working defaults ---
+
+# LOCAL FALLBACK ONLY. The dashboard owns the sampling period (POST
+# /api/schedule) and every Pi switches together on a shared tick grid. This is
+# only what to sample at before this Pi has ever reached the backend, so
+# changing it here does NOT change the deployed sampling rate.
+#
+# Floor is 2 s - the DHT22 datasheet minimum, and the backend rejects less.
+Period: 5
+
+# Days to keep a reading in the local SQLite cache AFTER the backend has
+# acknowledged it. 0 deletes on upload.
+#
+# Per-Pi, and deliberately not server-controlled: what this protects against is
+# the backend losing rows it already acked - a restore from an old dump, or a
+# Pi pointed at the test database - and in all of those the server is the
+# unreliable party. One day keeps almost all of the SD-card saving while a
+# same-day mistake is still recoverable from the Pi.
+Retention: 1
