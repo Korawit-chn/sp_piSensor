@@ -19,7 +19,7 @@
 # instance must be started as sensor@C5A, or rename the file - pick one and
 # keep to it.
 #
-# Paths are FLAT. The repo's "PI sensor" / "Pi Actuator" split only says which
+# Paths are FLAT. The repo's pi/sensor / pi/actuator split only says which
 # files go to which kind of Pi; on the Pi they all sit in one directory next to
 # the pi_common/ lib folder.
 Description=VPD sensor sampling loop (%i)
