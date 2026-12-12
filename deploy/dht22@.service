@@ -1,0 +1,32 @@
+[Unit]
+# An EXTRA DHT22 on a Pi that already runs one as sensor@dht22.
+#
+#   sudo systemctl enable --now dht22@right     reads config_dht22_right.txt
+#
+# %i names the SENSOR, not the script: it is always dht22.py, reading
+# config_dht22_%i.txt. A Pi with one DHT22 does not need this file.
+#
+# The config file needs its own GPIO. Location may be the same as the first
+# sensor's. Make it WITHOUT a UID line - the script adds its own, and that is
+# what makes it a separate sensor. A copied UID is refused at startup.
+Description=VPD sensor sampling loop (extra DHT22: %i)
+After=network.target sensor-timesync.service
+Wants=sensor-timesync.service
+Wants=device-agent.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/sp_dashboard
+Environment=SENSOR_CONFIG=/home/pi/sp_dashboard/config_dht22_%i.txt
+ExecStart=/home/pi/venv/bin/python3 /home/pi/sp_dashboard/dht22.py
+
+# As in sensor@.service.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

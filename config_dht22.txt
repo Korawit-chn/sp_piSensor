@@ -7,11 +7,13 @@
 # # comments ignored. JSON is accepted too, so an existing file in that shape
 # keeps working.
 
-# Required. Together with the Pi's device_uuid.txt these are what identify this
-# sensor to the backend - (deviceUUID, Type, Location) is a unique key, so the
-# same Pi can run a DHT22 and a C5A without them colliding. A missing one
-# raises at startup and names this file, rather than turning into a rejected
-# registration you have to trace back from the dashboard.
+# The script adds a `UID:` line at the end of this file on its first start. That
+# is this sensor's identity: keep it and the sensor keeps its ID. Delete it when
+# copying this file for an extra sensor.
+
+# Required. A missing one raises at startup and names this file, rather than
+# turning into a rejected registration you have to trace back from the
+# dashboard. Changing Location moves the sensor: same sensor ID, new chart line.
 Type: DHT22
 Location: Inside Dome 1
 

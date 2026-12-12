@@ -97,9 +97,16 @@ For the C5A there is no GPIO key; the serial port is used instead.
 resolved relative to this `PI Env` folder, not the current working directory,
 so it does not matter where a script is launched from.
 
-`device_uuid.txt` is deliberately shared between `dht22.py` and `C5A.py`: the
-backend identifies a sensor by (deviceUUID, type, location), so the same UUID
-with different types registers as two different sensors.
+`device_uuid.txt` is deliberately shared between `dht22.py` and `C5A.py`: it
+identifies the **Pi**. Each **sensor** is identified by the `UID` line in its own
+config file. The script adds that line on its first start. Same UID, same
+`sensorID`, whatever happens to the location, the pin or the Pi.
+
+- **Keep the `UID` line.** Deleting it, or copying a template over the file,
+  makes this a new sensor with a new ID.
+- **Copying a config for another sensor? Delete the line in the copy**, and it
+  gets its own. A second script with the same UID waits and says so.
+- **Replacing a Pi?** Copy the config with its UID, and the sensor continues.
 
 The cache is shared too, and separated internally by a `stream` column — that
 is what stops `dht22.py` from flushing C5A rows to `/api/getDataDHT`.
@@ -150,6 +157,25 @@ systemctl status sensor@dht22
 journalctl -u sensor@dht22 -f
 timedatectl                    # "NTP service: inactive" is what we want
 ```
+
+## More than one DHT22 on a Pi
+
+They can be at the same location. The first stays `sensor@dht22` with
+`config_dht22.txt`. Each extra one has its own config and `dht22@<name>`:
+
+```
+grep -v '^UID:' config_dht22.txt > config_dht22_right.txt
+nano config_dht22_right.txt                     # its own GPIO
+
+sudo cp deploy/dht22@.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now dht22@right         # reads config_dht22_right.txt
+```
+
+Updating a Pi from before the UID: restart `sensor@dht22` first and see it
+register, then add the second one. The first to register keeps the old ID.
+
+Two C5As on one Pi do not work: `C5A.py` has one fixed serial port.
 
 `deploy/010-timesync-sudoers` is optional — only needed to run
 `sync_clock.py` by hand as the `pi` user.

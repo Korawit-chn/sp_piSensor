@@ -7,13 +7,12 @@
 # Same format as every other config on the Pi: `key: value`, one per line,
 # split on the FIRST colon. Blank lines and # comments ignored.
 
-# Required. With the Pi's device_uuid.txt these identify this sensor to the
-# backend. (deviceUUID, Type, Location) is a unique key, so this registers as a
-# different sensor from a DHT22 on the same box even though the UUID is shared.
-#
-# Type is free text - the backend creates the SensorType row if it does not
-# exist. What it must be is STABLE: change it later and the sensor registers as
-# a new one and its history stops following it.
+# The script adds a `UID:` line at the end of this file on its first start. That
+# is this sensor's identity: keep it and the sensor keeps its ID.
+
+# Required. Type must stay the same: the backend refuses a known UID that comes
+# back as another type. Changing Location moves the sensor: same sensor ID, new
+# chart line.
 Type: C5A
 Location: Outside Dome 1
 
